@@ -1,0 +1,159 @@
+{
+    "exercise": {
+        "name": "Hindu Push-Up",
+        "primary_joint": "elbow",
+        "detection_model": {
+            "phase_detection": true,
+            "rep_detection": true,
+            "time_based": false,
+            "unilateral_mode": false
+        },
+        "phase_config": {
+            "pike_threshold": 120,
+            "bottom_threshold": 95,
+            "cobra_threshold": 170,
+            "hysteresis_buffer": 5
+        },
+        "phase_cycle": {
+            "sequence": [
+                "pike_start",
+                "glide_forward",
+                "bottom_scoop",
+                "cobra_end",
+                "pike_start"
+            ],
+            "key_phase": "bottom_scoop",
+            "start_phase": "pike_start",
+            "completion_sequence": [
+                "pike_start",
+                "bottom_scoop",
+                "pike_start"
+            ]
+        },
+        "required_keypoints": [
+            "left_shoulder",
+            "right_shoulder",
+            "left_elbow",
+            "right_elbow",
+            "left_wrist",
+            "right_wrist",
+            "hip_mid",
+            "ankle_mid",
+            "spine_mid"
+        ],
+        "camera_orientation": "side"
+    },
+    "rules": [
+        {
+            "applies_to": {
+                "phase": "pike_start",
+                "side": "both"
+            },
+            "checks": [
+                {
+                    "metric": "hip_angle",
+                    "op": "<=",
+                    "threshold": 120,
+                    "message_fail": "Levez davantage vos hanches (Position en V inversé)"
+                }
+            ],
+            "severity": "high"
+        },
+        {
+            "applies_to": {
+                "phase": "glide_forward",
+                "side": "both"
+            },
+            "checks": [
+                {
+                    "metric": "shoulder_forward_displacement",
+                    "op": ">=",
+                    "threshold": 15,
+                    "message_fail": "Avancez davantage les épaules en mouvement fluide"
+                },
+                {
+                    "metric": "hip_angle",
+                    "op": ">=",
+                    "threshold": 130,
+                    "message_fail": "Abaissez progressivement les hanches"
+                }
+            ],
+            "severity": "medium"
+        },
+        {
+            "applies_to": {
+                "phase": "bottom_scoop",
+                "side": "both"
+            },
+            "checks": [
+                {
+                    "metric": "elbow_angle_left",
+                    "op": "<=",
+                    "threshold": 90,
+                    "message_fail": "Descendez suffisamment (Angle coude ≤ 90°)"
+                },
+                {
+                    "metric": "elbow_angle_right",
+                    "op": "<=",
+                    "threshold": 90,
+                    "message_fail": "Descendez suffisamment (Angle coude ≤ 90°)"
+                },
+                {
+                    "metric": "chest_height",
+                    "op": "<=",
+                    "threshold": 20,
+                    "message_fail": "Rapprochez davantage la poitrine du sol"
+                }
+            ],
+            "severity": "high"
+        },
+        {
+            "applies_to": {
+                "phase": "cobra_end",
+                "side": "both"
+            },
+            "checks": [
+                {
+                    "metric": "spine_curve_angle",
+                    "op": ">=",
+                    "threshold": 30,
+                    "message_fail": "Cambrer davantage le dos en fin de mouvement"
+                },
+                {
+                    "metric": "hip_angle",
+                    "op": ">=",
+                    "threshold": 170,
+                    "message_fail": "Étendez complètement les hanches en position finale"
+                },
+                {
+                    "metric": "elbow_angle_left",
+                    "op": ">=",
+                    "threshold": 160,
+                    "message_fail": "Tendez presque complètement les bras"
+                },
+                {
+                    "metric": "elbow_angle_right",
+                    "op": ">=",
+                    "threshold": 160,
+                    "message_fail": "Tendez presque complètement les bras"
+                }
+            ],
+            "severity": "high"
+        },
+        {
+            "applies_to": {
+                "phase": null,
+                "side": "both"
+            },
+            "checks": [
+                {
+                    "metric": "movement_smoothness",
+                    "op": ">=",
+                    "threshold": 70,
+                    "message_fail": "Effectuez le mouvement de manière plus fluide"
+                }
+            ],
+            "severity": "medium"
+        }
+    ]
+}

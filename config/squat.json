@@ -1,0 +1,143 @@
+{
+    "exercise": "Squat",
+    "family": "Lower Body",
+    "movement_type": "Flexion-Extension",
+    "joints": [
+        "hip",
+        "knee",
+        "ankle",
+        "spine",
+        "neck"
+    ],
+    "pose_estimation_criteria": {
+        "required_keypoints": 6,
+        "precision_level": "high",
+        "speed_priority": "medium"
+    },
+    "phase_detection": {
+        "stand_threshold": 130,
+        "bottom_threshold": 90
+    },
+    "phase_config": {
+        "stand_threshold": 130,
+        "bottom_threshold": 90,
+        "hysteresis_buffer": 5,
+        "min_phase_frames": 3,
+        "ready_frames_required": 5,
+        "stand_hip_min": 135,
+        "stand_spine_min": 140,
+        "bottom_hip_max": 140,
+        "stand_visibility_min": 1.0,
+        "allow_in_motion_arming": false,
+        "allow_in_motion_start": false,
+        "squat_allow_startup_in_motion_fallback": false,
+        "squat_start_visibility_min": 1.0,
+        "squat_start_knee_min": 150.0,
+        "squat_start_knee_max": 181.0,
+        "squat_start_hip_min": 145.0,
+        "squat_start_spine_min": 145.0,
+        "squat_start_torso_ratio_min": 0.86,
+        "squat_start_torso_ratio_max": 1.02,
+        "squat_enforce_stance_width": false,
+        "squat_start_stance_width_ratio_min": 0.70,
+        "squat_start_stance_width_ratio_max": 1.60,
+        "squat_start_stability_knee_delta_max": 3.0,
+        "squat_start_stability_hip_delta_max": 3.0,
+        "squat_start_stability_spine_delta_max": 3.0,
+        "squat_start_stability_torso_ratio_delta_max": 0.03,
+        "squat_start_stability_stance_ratio_delta_max": 0.08,
+        "squat_in_motion_visibility_min": 1.0,
+        "squat_allow_in_motion_start": false,
+        "in_motion_arm_frames_required": 2,
+        "in_motion_knee_margin": 12.0,
+        "in_motion_visibility_min": 1.0,
+        "in_motion_hip_max": 135.0,
+        "squat_counter_ready_frames_required": 5,
+        "squat_counter_final_frames_required": 3,
+        "squat_start_valid_grace_frames": 8,
+        "min_rep_frames": 20,
+        "min_phase_frames_per_rep": 3
+    },
+    "phase_cycle": {
+        "sequence": [
+            "stand",
+            "down",
+            "bottom",
+            "up",
+            "stand"
+        ],
+        "key_phase": "bottom",
+        "start_phase": "stand",
+        "completion_sequence": [
+            "stand",
+            "bottom",
+            "stand"
+        ]
+    },
+    "rules_by_phase": {
+        "down": [
+            {
+                "id": "BACK_STRAIGHT",
+                "joint": "spine",
+                "condition": "spine_angle >= 135",
+                "message": "Gardez le dos droit pendant la descente",
+                "severity": "high"
+            }
+        ],
+        "bottom": [
+            {
+                "id": "SQUAT_DEPTH",
+                "joint": "knee",
+                "condition": "knee_angle_avg <= 105",
+                "message": "Descendez un peu plus bas",
+                "severity": "high"
+            },
+            {
+                "id": "BACK_STRAIGHT_BOTTOM",
+                "joint": "spine",
+                "condition": "spine_angle >= 140",
+                "message": "Gardez le dos droit au point bas",
+                "severity": "high"
+            }
+        ],
+        "up": [
+            {
+                "id": "BACK_STRAIGHT",
+                "joint": "spine",
+                "condition": "spine_angle >= 140",
+                "message": "Gardez le dos droit pendant la montée",
+                "severity": "high"
+            },
+            {
+                "id": "NECK_ALIGNED",
+                "joint": "neck",
+                "condition": "neck_angle >= 155 and neck_angle <= 180",
+                "message": "Gardez le cou aligné",
+                "severity": "medium"
+            },
+            {
+                "id": "NECK_STABLE",
+                "joint": "neck",
+                "condition": "neck_stability < 5",
+                "message": "Stabilisez votre cou",
+                "severity": "low"
+            }
+        ]
+    },
+    "common_errors": [
+        "Dos arrondi",
+        "Genoux pas assez fléchis",
+        "Amplitude insuffisante",
+        "Talons décollés du sol"
+    ],
+    "scoring": {
+        "model_type": "binary_classification",
+        "score_threshold": 90
+    },
+    "feedback": {
+        "correct_color": "green",
+        "incorrect_color": "red",
+        "audio_enabled": true,
+        "visual_overlay": true
+    }
+}

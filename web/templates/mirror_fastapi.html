@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VirtuCoach Mirror</title>
+    <style>
+      :root {
+        --bg-0: #07090f;
+        --bg-1: #11182a;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel-2: rgba(255, 255, 255, 0.1);
+        --ok: #27d07c;
+        --warn: #f2be3d;
+        --text: #eef4ff;
+        --muted: #b8c4db;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(
+            900px 420px at 85% -20%,
+            rgba(39, 208, 124, 0.2),
+            transparent 55%
+          ),
+          linear-gradient(145deg, var(--bg-0) 0%, var(--bg-1) 100%);
+        color: var(--text);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+
+      .wrap {
+        width: min(960px, 100%);
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(6, 10, 18, 0.78);
+        padding: 20px;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.4);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.4rem, 4vw, 2rem);
+      }
+      .sub {
+        margin: 8px 0 18px;
+        color: var(--muted);
+      }
+
+      .status-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--warn);
+        box-shadow: 0 0 14px var(--warn);
+      }
+
+      .dot.running {
+        background: var(--ok);
+        box-shadow: 0 0 14px var(--ok);
+      }
+      .pill {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: var(--panel-2);
+        font-size: 0.85rem;
+      }
+      .voice-btn {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        color: var(--text);
+        cursor: pointer;
+        font-weight: 700;
+        padding: 7px 12px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .k {
+        color: var(--muted);
+        font-size: 0.82rem;
+        margin-bottom: 4px;
+      }
+      .v {
+        font-size: 1.2rem;
+        font-weight: 700;
+      }
+      .full {
+        grid-column: span 2;
+      }
+
+      @media (max-width: 720px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .full {
+          grid-column: span 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>VirtuCoach Mirror</h1>
+      <p class="sub">
+        This screen updates automatically when mobile calls start/stop API.
+      </p>
+
+      <div class="status-row">
+        <div id="statusDot" class="dot"></div>
+        <div id="statusText" class="pill">idle</div>
+        <div id="sessionId" class="pill">session: -</div>
+        <button id="voiceBtn" class="voice-btn" type="button">
+          Enable Voice
+        </button>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="k">Exercise</div>
+          <div id="exercise" class="v">-</div>
+        </div>
+        <div class="card">
+          <div class="k">Phase</div>
+          <div id="phase" class="v">stand</div>
+        </div>
+        <div class="card">
+          <div class="k">Reps</div>
+          <div id="reps" class="v">0</div>
+        </div>
+        <div class="card">
+          <div class="k">Correct / Incorrect</div>
+          <div id="quality" class="v">0 / 0</div>
+        </div>
+        <div class="card">
+          <div class="k">Target Reps</div>
+          <div id="targetReps" class="v">0</div>
+        </div>
+        <div class="card">
+          <div class="k">Target Sets</div>
+          <div id="targetSets" class="v">0</div>
+        </div>
+        <div class="card">
+          <div class="k">Current Set</div>
+          <div id="currentSet" class="v">0</div>
+        </div>
+        <div class="card">
+          <div class="k">Completed Sets</div>
+          <div id="completedSets" class="v">0</div>
+        </div>
+        <div class="card">
+          <div class="k">Rest Seconds</div>
+          <div id="restSeconds" class="v">0</div>
+        </div>
+        <div class="card">
+          <div class="k">Rest Remaining</div>
+          <div id="restRemaining" class="v">0.0</div>
+        </div>
+        <div class="card full">
+          <div class="k">Rest State</div>
+          <div id="isResting" class="v">false</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const exercise = document.getElementById("exercise");
+      const phase = document.getElementById("phase");
+      const reps = document.getElementById("reps");
+      const quality = document.getElementById("quality");
+      const targetReps = document.getElementById("targetReps");
+      const targetSets = document.getElementById("targetSets");
+      const currentSet = document.getElementById("currentSet");
+      const completedSets = document.getElementById("completedSets");
+      const restSeconds = document.getElementById("restSeconds");
+      const restRemaining = document.getElementById("restRemaining");
+      const isResting = document.getElementById("isResting");
+      const statusText = document.getElementById("statusText");
+      const sessionId = document.getElementById("sessionId");
+      const statusDot = document.getElementById("statusDot");
+      const voiceBtn = document.getElementById("voiceBtn");
+      let voiceEnabled = false;
+      let lastSpokenRep = 0;
+      let lastCorrectCount = 0;
+      let lastIncorrectCount = 0;
+      let lastResting = false;
+      const lastSpeechByKey = new Map();
+      const speechQueue = [];
+      let speechQueueActive = false;
+
+      function unlockVoice() {
+        voiceEnabled = true;
+        voiceBtn.textContent = "Voice Enabled";
+        return true;
+      }
+
+      async function playSpeechQueue() {
+        if (speechQueueActive) {
+          return;
+        }
+
+        speechQueueActive = true;
+        try {
+          while (speechQueue.length > 0 && voiceEnabled) {
+            const message = speechQueue.shift();
+            let objectUrl = "";
+
+            try {
+              const response = await fetch("/tts", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: message }),
+              });
+
+              if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.message || "TTS request failed");
+              }
+
+              const audioBlob = await response.blob();
+              objectUrl = URL.createObjectURL(audioBlob);
+
+              await new Promise((resolve) => {
+                const audio = new Audio(objectUrl);
+                audio.addEventListener("ended", resolve, { once: true });
+                audio.addEventListener("error", resolve, { once: true });
+
+                const playPromise = audio.play();
+                if (playPromise) {
+                  playPromise.catch((error) => {
+                    console.error("Cannot play gTTS audio", error);
+                    resolve();
+                  });
+                }
+              });
+            } catch (error) {
+              console.error("gTTS voice feedback failed", error);
+            } finally {
+              if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+              }
+            }
+          }
+        } finally {
+          speechQueueActive = false;
+          if (speechQueue.length > 0 && voiceEnabled) {
+            void playSpeechQueue();
+          }
+        }
+      }
+
+      function speak(message, key = message, minIntervalMs = 4500) {
+        if (!voiceEnabled || !message) {
+          return;
+        }
+
+        const now = Date.now();
+        const lastSpokenAt = lastSpeechByKey.get(key) || 0;
+        if (now - lastSpokenAt < minIntervalMs) {
+          return;
+        }
+
+        lastSpeechByKey.set(key, now);
+        speechQueue.push(message);
+        void playSpeechQueue();
+      }
+
+      function firstCorrection(data) {
+        const errors = Array.isArray(data.errors) ? data.errors : [];
+        if (errors.length > 0) {
+          const first = errors[0];
+          if (first && typeof first === "object") {
+            return first.message || "";
+          }
+          return String(first || "");
+        }
+
+        const correction = String(data.correction || "").trim();
+        if (
+          correction &&
+          !["No correction", "Move into frame", "Click Start Workout"].includes(
+            correction,
+          )
+        ) {
+          return correction;
+        }
+
+        return "";
+      }
+
+      function announceStats(data) {
+        const status = data.status ?? "idle";
+        if (status !== "running") {
+          lastResting = false;
+          return;
+        }
+
+        const currentReps = Number(data.reps ?? 0);
+        const correctCount = Number(data.reps_correct ?? 0);
+        const incorrectCount = Number(data.reps_incorrect ?? 0);
+
+        if (currentReps > lastSpokenRep) {
+          let message = `Repetition ${currentReps}`;
+          if (incorrectCount > lastIncorrectCount) {
+            message += ", incorrecte";
+          } else if (correctCount > lastCorrectCount) {
+            message += ", correcte";
+          }
+          speak(message, `rep:${currentReps}`, 0);
+        }
+
+        lastSpokenRep = Math.max(lastSpokenRep, currentReps);
+        lastCorrectCount = correctCount;
+        lastIncorrectCount = incorrectCount;
+
+        const resting = Boolean(data.is_resting);
+        if (resting && !lastResting) {
+          speak("Repos. Respirez et recuperez.", "rest:start", 0);
+        }
+        lastResting = resting;
+
+        const correction = firstCorrection(data);
+        if (correction) {
+          speak(correction, `correction:${correction}`, 5000);
+        }
+      }
+
+      function updateUI(data) {
+        exercise.textContent = data.exercise ?? "-";
+        phase.textContent = data.phase ?? "stand";
+        reps.textContent = String(data.reps ?? 0);
+        quality.textContent = `${data.reps_correct ?? 0} / ${data.reps_incorrect ?? 0}`;
+        targetReps.textContent = String(data.target_reps ?? 0);
+        targetSets.textContent = String(data.target_sets ?? 0);
+        currentSet.textContent = String(data.current_set ?? 0);
+        completedSets.textContent = String(data.completed_sets ?? 0);
+        restSeconds.textContent = String(data.rest_seconds ?? 0);
+        restRemaining.textContent = String(data.rest_remaining ?? 0.0);
+        isResting.textContent = String(Boolean(data.is_resting));
+
+        const status = data.status ?? "idle";
+        statusText.textContent = status;
+        sessionId.textContent = `session: ${data.session_id ?? "-"}`;
+
+        if (status === "running") {
+          statusDot.classList.add("running");
+        } else {
+          statusDot.classList.remove("running");
+        }
+
+        announceStats(data);
+      }
+
+      async function refreshStats() {
+        try {
+          const response = await fetch("/stats");
+          if (!response.ok) {
+            return;
+          }
+          const data = await response.json();
+          updateUI(data);
+        } catch (error) {
+          console.error("Invalid stats payload", error);
+        }
+      }
+
+      function connect() {
+        setInterval(refreshStats, 1000);
+      }
+
+      voiceBtn.addEventListener("click", () => {
+        if (unlockVoice()) {
+          speak("Voix activee", "voice:enabled", 0);
+        }
+      });
+
+      connect();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,143 @@
+{
+  "exercise": {
+    "name": "Wide Push-Up",
+    "primary_joint": "elbow",
+    "detection_model": {
+      "phase_detection": true,
+      "rep_detection": true,
+      "time_based": false,
+      "unilateral_mode": false
+    },
+    "phase_config": {
+      "stand_threshold": 160,
+      "bottom_threshold": 105,
+      "hysteresis_buffer": 5
+    },
+    "phase_cycle": {
+      "sequence": [
+        "stand",
+        "down",
+        "bottom",
+        "up",
+        "stand"
+      ],
+      "key_phase": "bottom",
+      "start_phase": "stand",
+      "completion_sequence": [
+        "stand",
+        "bottom",
+        "stand"
+      ]
+    },
+    "required_keypoints": [
+      "left_shoulder",
+      "right_shoulder",
+      "left_elbow",
+      "right_elbow",
+      "left_wrist",
+      "right_wrist",
+      "hip_mid",
+      "ankle_mid"
+    ],
+    "camera_orientation": "side",
+    "rule_ids": [],
+    "feedback": {
+      "audio_enabled": true,
+      "correct_color": "green",
+      "incorrect_color": "red",
+      "visual_overlay": true
+    }
+  },
+  "rules": [
+    {
+      "applies_to": {
+        "phase": "bottom",
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "elbow_angle_avg",
+          "op": "<=",
+          "threshold": 115,
+          "message_fail": "Descendez plus bas (Angle coude < 115°)"
+        }
+      ],
+      "severity": "high"
+    },
+    {
+      "applies_to": {
+        "phase": "stand",
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "elbow_angle_avg",
+          "op": "<=",
+          "threshold": 180,
+          "message_fail": "Ne verrouillez pas complètement les coudes"
+        }
+      ],
+      "severity": "medium"
+    },
+    {
+      "applies_to": {
+        "phase": null,
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "spine_angle",
+          "op": ">=",
+          "threshold": 160,
+          "message_fail": "Gardez le corps droit"
+        }
+      ],
+      "severity": "high"
+    },
+    {
+      "applies_to": {
+        "phase": null,
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "hip_angle",
+          "op": ">=",
+          "threshold": 160,
+          "message_fail": "Ne laissez pas vos hanches s'affaisser"
+        }
+      ],
+      "severity": "high"
+    },
+    {
+      "applies_to": {
+        "phase": null,
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "hand_distance",
+          "op": ">=",
+          "threshold": 1.2,
+          "message_fail": "Écart des mains trop faible pour un Wide Push-Up"
+        }
+      ],
+      "severity": "high"
+    },
+    {
+      "applies_to": {
+        "phase": null,
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "hand_orientation",
+          "op": "==",
+          "threshold": "forward",
+          "message_fail": "Orientez les doigts vers l'avant"
+        }
+      ],
+      "severity": "medium"
+    }
+  ]
+}

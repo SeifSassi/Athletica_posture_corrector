@@ -1,0 +1,123 @@
+{
+  "exercise": {
+    "name": "Decline Push-Up",
+    "primary_joint": "elbow",
+    "detection_model": {
+      "phase_detection": true,
+      "rep_detection": true,
+      "time_based": false,
+      "unilateral_mode": false
+    },
+    "phase_config": {
+      "stand_threshold": 160,
+      "bottom_threshold": 95,
+      "hysteresis_buffer": 5
+    },
+    "phase_cycle": {
+      "sequence": [
+        "stand",
+        "down",
+        "bottom",
+        "up",
+        "stand"
+      ],
+      "key_phase": "bottom",
+      "start_phase": "stand",
+      "completion_sequence": [
+        "stand",
+        "bottom",
+        "stand"
+      ]
+    },
+    "required_keypoints": [
+      "left_shoulder",
+      "right_shoulder",
+      "left_elbow",
+      "right_elbow",
+      "left_wrist",
+      "right_wrist",
+      "hip_mid",
+      "ankle_mid",
+      "feet_tips"
+    ],
+    "camera_orientation": "side",
+    "rule_ids": [],
+    "feedback": {
+      "audio_enabled": true,
+      "correct_color": "green",
+      "incorrect_color": "red",
+      "visual_overlay": true
+    }
+  },
+  "rules": [
+    {
+      "applies_to": {
+        "phase": "bottom",
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "elbow_angle_left",
+          "op": "<=",
+          "threshold": 90,
+          "message_fail": "Descendez plus bas (Angle coude < 90°)"
+        },
+        {
+          "metric": "elbow_angle_right",
+          "op": "<=",
+          "threshold": 90,
+          "message_fail": "Descendez plus bas (Angle coude < 90°)"
+        }
+      ],
+      "severity": "high"
+    },
+    {
+      "applies_to": {
+        "phase": "stand",
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "elbow_angle_left",
+          "op": "<=",
+          "threshold": 180,
+          "message_fail": "Ne verrouillez pas complètement les coudes"
+        },
+        {
+          "metric": "elbow_angle_right",
+          "op": "<=",
+          "threshold": 180,
+          "message_fail": "Ne verrouillez pas complètement les coudes"
+        }
+      ],
+      "severity": "medium"
+    },
+    {
+      "applies_to": {
+        "phase": null,
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "spine_angle",
+          "op": ">=",
+          "threshold": 160,
+          "message_fail": "Gardez le corps droit"
+        },
+        {
+          "metric": "hip_angle",
+          "op": ">=",
+          "threshold": 160,
+          "message_fail": "Ne laissez pas vos hanches s'affaisser"
+        },
+        {
+          "metric": "body_incline_angle",
+          "op": ">=",
+          "threshold": 10,
+          "message_fail": "Le corps doit être incliné (pieds surélevés)"
+        }
+      ],
+      "severity": "high"
+    }
+  ]
+}

@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VirtuCoach API Control</title>
+    <style>
+      :root {
+        --bg-0: #0a0a0a;
+        --bg-1: #141414;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel-2: rgba(255, 255, 255, 0.1);
+        --ok: #ff6b35;
+        --accent: #ff8a50;
+        --idle: #ff6b35;
+        --text: #ffffff;
+        --muted: #a8a8a8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(
+            1200px 600px at 50% -30%,
+            rgba(255, 107, 53, 0.35),
+            rgba(255, 140, 80, 0.15) 35%,
+            transparent 70%
+          ),
+          radial-gradient(
+            900px 500px at 100% 100%,
+            rgba(255, 107, 53, 0.2),
+            transparent 60%
+          ),
+          linear-gradient(135deg, #0a0a0a 0%, #1a0f0a 50%, #0f0a0a 100%);
+        color: var(--text);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+
+      .wrap {
+        width: min(1180px, 100%);
+        border-radius: 18px;
+        border: 1px solid rgba(255, 107, 53, 0.3);
+        background: rgba(15, 10, 8, 0.2);
+        padding: 20px;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(10px);
+      }
+
+      .brand-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .brand-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #ff8a50 0%, #ff6b35 100%);
+        display: grid;
+        place-items: center;
+        font-size: 28px;
+        box-shadow: 0 8px 24px rgba(255, 107, 53, 0.35);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 800;
+        background: linear-gradient(135deg, #ff8a50 0%, #ff6b35 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -0.5px;
+      }
+
+      .sub {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .status-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .top-tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--idle);
+        box-shadow: 0 0 14px var(--idle);
+      }
+
+      .dot.running {
+        background: var(--ok);
+        box-shadow: 0 0 14px var(--ok);
+      }
+
+      .pill {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: var(--panel-2);
+        font-size: 0.85rem;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.4fr 0.9fr;
+        gap: 14px;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .video-wrap {
+        position: relative;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+        min-height: 420px;
+        background: rgba(0, 0, 0, 0.3);
+        margin-bottom: 12px;
+      }
+
+      .video-hint {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        text-align: center;
+        padding: 12px;
+      }
+
+      .video {
+        width: 100%;
+        display: none;
+      }
+
+      .video.show {
+        display: block;
+      }
+
+      .k {
+        color: var(--muted);
+        font-size: 0.82rem;
+        margin-bottom: 4px;
+      }
+
+      .v {
+        font-size: 1.2rem;
+        font-weight: 700;
+      }
+
+      .inputs {
+        display: grid;
+        gap: 8px;
+      }
+
+      .input,
+      .select,
+      .btn {
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 10px;
+        font-size: 0.95rem;
+      }
+
+      .input,
+      .select {
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fff;
+        background: rgba(13, 10, 14, 0.72);
+      }
+
+      .btn {
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        background: linear-gradient(90deg, #ff6b35 0%, #ff8a50 100%);
+        cursor: pointer;
+      }
+
+      .btn.secondary {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+      }
+
+      .btn.stop {
+        background: linear-gradient(90deg, #c84b31 0%, #a83838 100%);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .stat {
+        background: rgba(0, 0, 0, 0.24);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 10px;
+      }
+
+      .log {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 0.85rem;
+        min-height: 18px;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .input-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .qr-wrap {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .qr {
+        width: 116px;
+        height: 116px;
+        border-radius: 10px;
+        border: 2px solid #ff6b35;
+        background: #fff;
+        object-fit: contain;
+        box-shadow: 0 8px 20px rgba(255, 107, 53, 0.25);
+      }
+
+      .qr-meta {
+        color: var(--muted);
+        font-size: 0.83rem;
+        word-break: break-all;
+      }
+
+      @media (max-width: 840px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .top-tools {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .qr-wrap {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="brand-header">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1>Next You Mirror</h1>
+          <p class="sub">Next You - Your Personal AI Fitness Mirror</p>
+        </div>
+      </div>
+
+      <div class="top-tools">
+        <button id="qrBtn" class="btn" type="button">Generate Mirror QR</button>
+        <button id="voiceBtn" class="btn secondary" type="button">
+          Enable Voice
+        </button>
+        <div class="qr-wrap">
+          <img id="qrImage" class="qr" alt="Mirror QR code" />
+          <div id="qrText" class="qr-meta">Tap Generate Mirror QR</div>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <div id="statusDot" class="dot"></div>
+        <div id="statusText" class="pill">idle</div>
+        <div id="sessionText" class="pill">session: -</div>
+      </div>
+
+      <div class="layout">
+        <section class="card">
+          <div class="k">Live Webcam</div>
+          <div class="video-wrap">
+            <img id="webcamFeed" class="video" alt="Live webcam stream" />
+            <div id="webcamHint" class="video-hint">
+              Webcam will appear automatically when you start the exercise.
+            </div>
+          </div>
+
+          <div class="k">Workout Setup</div>
+          <div class="inputs">
+            <div class="input-group">
+              <label for="exerciseSelect" class="input-label">Exercise</label>
+              <select id="exerciseSelect" class="select"></select>
+            </div>
+            <div class="input-group">
+              <label for="userIdInput" class="input-label">User ID</label>
+              <input
+                id="userIdInput"
+                class="input"
+                type="text"
+                placeholder="Enter your user ID"
+                value="mobile_user_001"
+              />
+            </div>
+            <div class="input-group">
+              <label for="targetRepsInput" class="input-label"
+                >Target Reps</label
+              >
+              <input
+                id="targetRepsInput"
+                class="input"
+                type="number"
+                min="1"
+                placeholder="Reps per set"
+                value="10"
+              />
+            </div>
+            <div class="input-group">
+              <label for="targetSetsInput" class="input-label"
+                >Target Sets</label
+              >
+              <input
+                id="targetSetsInput"
+                class="input"
+                type="number"
+                min="1"
+                placeholder="Number of sets"
+                value="3"
+              />
+            </div>
+            <div class="input-group">
+              <label for="restSecondsInput" class="input-label"
+                >Rest Between Sets</label
+              >
+              <input
+                id="restSecondsInput"
+                class="input"
+                type="number"
+                min="0"
+                placeholder="Seconds"
+                value="30"
+              />
+            </div>
+            <button id="startBtn" class="btn" type="button">
+              Start Workout
+            </button>
+            <button id="stopBtn" class="btn stop" type="button">
+              Stop Workout
+            </button>
+          </div>
+
+          <div id="log" class="log"></div>
+        </section>
+
+        <section class="card">
+          <div class="k">Live Stats</div>
+          <div class="stats-grid">
+            <div class="stat">
+              <div class="k">Exercise</div>
+              <div id="exercise" class="v">-</div>
+            </div>
+            <div class="stat">
+              <div class="k">Phase</div>
+              <div id="phase" class="v">stand</div>
+            </div>
+            <div class="stat">
+              <div class="k">Reps</div>
+              <div id="reps" class="v">0</div>
+            </div>
+            <div class="stat">
+              <div class="k">Correct / Incorrect</div>
+              <div id="quality" class="v">0 / 0</div>
+            </div>
+            <div class="stat">
+              <div class="k">Target Reps</div>
+              <div id="targetReps" class="v">0</div>
+            </div>
+            <div class="stat">
+              <div class="k">Target Sets</div>
+              <div id="targetSets" class="v">0</div>
+            </div>
+            <div class="stat">
+              <div class="k">Current Set</div>
+              <div id="currentSet" class="v">0</div>
+            </div>
+            <div class="stat">
+              <div class="k">Completed Sets</div>
+              <div id="completedSets" class="v">0</div>
+            </div>
+            <div class="stat">
+              <div class="k">Rest Seconds</div>
+              <div id="restSeconds" class="v">0</div>
+            </div>
+            <div class="stat">
+              <div class="k">Rest Remaining</div>
+              <div id="restRemaining" class="v">0.0</div>
+            </div>
+            <div class="stat">
+              <div class="k">Is Resting</div>
+              <div id="isResting" class="v">false</div>
+            </div>
+            <div class="stat">
+              <div class="k">Errors</div>
+              <div id="errorsCount" class="v">0</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const exerciseSelect = document.getElementById("exerciseSelect");
+      const userIdInput = document.getElementById("userIdInput");
+      const targetRepsInput = document.getElementById("targetRepsInput");
+      const targetSetsInput = document.getElementById("targetSetsInput");
+      const restSecondsInput = document.getElementById("restSecondsInput");
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const qrBtn = document.getElementById("qrBtn");
+      const voiceBtn = document.getElementById("voiceBtn");
+      const log = document.getElementById("log");
+      const webcamFeed = document.getElementById("webcamFeed");
+      const webcamHint = document.getElementById("webcamHint");
+      const qrImage = document.getElementById("qrImage");
+      const qrText = document.getElementById("qrText");
+
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const sessionText = document.getElementById("sessionText");
+
+      const exercise = document.getElementById("exercise");
+      const phase = document.getElementById("phase");
+      const reps = document.getElementById("reps");
+      const quality = document.getElementById("quality");
+      const targetReps = document.getElementById("targetReps");
+      const targetSets = document.getElementById("targetSets");
+      const currentSet = document.getElementById("currentSet");
+      const completedSets = document.getElementById("completedSets");
+      const restSeconds = document.getElementById("restSeconds");
+      const restRemaining = document.getElementById("restRemaining");
+      const isResting = document.getElementById("isResting");
+      const errorsCount = document.getElementById("errorsCount");
+      let webcamStarted = false;
+      let voiceEnabled = false;
+      let lastSpokenRep = 0;
+      let lastCorrectCount = 0;
+      let lastIncorrectCount = 0;
+      let lastResting = false;
+      const lastSpeechByKey = new Map();
+      const speechQueue = [];
+      let speechQueueActive = false;
+      const apiBaseUrl = "{{ api_base_url | default('', true) }}".replace(
+        /\/+$/,
+        "",
+      );
+
+      function apiUrl(path) {
+        if (!apiBaseUrl) {
+          return path;
+        }
+        const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+        return `${apiBaseUrl}${normalizedPath}`;
+      }
+
+      function setLog(message) {
+        log.textContent = message;
+      }
+
+      function unlockVoice() {
+        voiceEnabled = true;
+        voiceBtn.textContent = "Voice Enabled";
+        return true;
+      }
+
+      async function playSpeechQueue() {
+        if (speechQueueActive) {
+          return;
+        }
+
+        speechQueueActive = true;
+        try {
+          while (speechQueue.length > 0 && voiceEnabled) {
+            const message = speechQueue.shift();
+            let objectUrl = "";
+
+            try {
+              const response = await fetch(apiUrl("/tts"), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: message }),
+              });
+
+              if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.message || "TTS request failed");
+              }
+
+              const audioBlob = await response.blob();
+              objectUrl = URL.createObjectURL(audioBlob);
+
+              await new Promise((resolve) => {
+                const audio = new Audio(objectUrl);
+                audio.addEventListener("ended", resolve, { once: true });
+                audio.addEventListener("error", resolve, { once: true });
+
+                const playPromise = audio.play();
+                if (playPromise) {
+                  playPromise.catch((error) => {
+                    console.error("Cannot play gTTS audio", error);
+                    resolve();
+                  });
+                }
+              });
+            } catch (error) {
+              console.error("gTTS voice feedback failed", error);
+              setLog("Voice feedback unavailable from gTTS");
+            } finally {
+              if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+              }
+            }
+          }
+        } finally {
+          speechQueueActive = false;
+          if (speechQueue.length > 0 && voiceEnabled) {
+            void playSpeechQueue();
+          }
+        }
+      }
+
+      function speak(message, key = message, minIntervalMs = 4500) {
+        if (!voiceEnabled || !message) {
+          return;
+        }
+
+        const now = Date.now();
+        const lastSpokenAt = lastSpeechByKey.get(key) || 0;
+        if (now - lastSpokenAt < minIntervalMs) {
+          return;
+        }
+
+        lastSpeechByKey.set(key, now);
+        speechQueue.push(message);
+        void playSpeechQueue();
+      }
+
+      function firstCorrection(data) {
+        const errors = Array.isArray(data.errors) ? data.errors : [];
+        if (errors.length > 0) {
+          const first = errors[0];
+          if (first && typeof first === "object") {
+            return first.message || "";
+          }
+          return String(first || "");
+        }
+
+        const correction = String(data.correction || "").trim();
+        if (
+          correction &&
+          !["No correction", "Move into frame", "Click Start Workout"].includes(
+            correction,
+          )
+        ) {
+          return correction;
+        }
+
+        return "";
+      }
+
+      function announceStats(data) {
+        const status = data.status ?? "idle";
+        if (status !== "running") {
+          lastResting = false;
+          return;
+        }
+
+        const currentReps = Number(data.reps ?? 0);
+        const correctCount = Number(data.reps_correct ?? 0);
+        const incorrectCount = Number(data.reps_incorrect ?? 0);
+
+        if (currentReps > lastSpokenRep) {
+          let message = `Repetition ${currentReps}`;
+          if (incorrectCount > lastIncorrectCount) {
+            message += ", incorrecte";
+          } else if (correctCount > lastCorrectCount) {
+            message += ", correcte";
+          }
+          speak(message, `rep:${currentReps}`, 0);
+        }
+
+        lastSpokenRep = Math.max(lastSpokenRep, currentReps);
+        lastCorrectCount = correctCount;
+        lastIncorrectCount = incorrectCount;
+
+        const resting = Boolean(data.is_resting);
+        if (resting && !lastResting) {
+          speak("Repos. Respirez et recuperez.", "rest:start", 0);
+        }
+        lastResting = resting;
+
+        const correction = firstCorrection(data);
+        if (correction) {
+          speak(correction, `correction:${correction}`, 5000);
+        }
+      }
+
+      function updateStats(data) {
+        exercise.textContent = data.exercise ?? "-";
+        phase.textContent = data.phase ?? "stand";
+        reps.textContent = String(data.reps ?? 0);
+        quality.textContent = `${data.reps_correct ?? 0} / ${
+          data.reps_incorrect ?? 0
+        }`;
+        targetReps.textContent = String(data.target_reps ?? 0);
+        targetSets.textContent = String(data.target_sets ?? 0);
+        currentSet.textContent = String(data.current_set ?? 0);
+        completedSets.textContent = String(data.completed_sets ?? 0);
+        restSeconds.textContent = String(data.rest_seconds ?? 0);
+        restRemaining.textContent = String(data.rest_remaining ?? 0.0);
+        isResting.textContent = String(Boolean(data.is_resting));
+        errorsCount.textContent = String(
+          Array.isArray(data.errors) ? data.errors.length : 0,
+        );
+
+        const status = data.status ?? "idle";
+        statusText.textContent = status;
+        sessionText.textContent = `session: ${data.session_id ?? "-"}`;
+
+        if (status === "running") {
+          statusDot.classList.add("running");
+          if (!webcamStarted) {
+            webcamFeed.src = apiUrl("/video_feed");
+            webcamStarted = true;
+          }
+          webcamFeed.classList.add("show");
+          webcamHint.style.display = "none";
+        } else {
+          statusDot.classList.remove("running");
+          webcamFeed.classList.remove("show");
+          webcamHint.style.display = "grid";
+        }
+
+        announceStats(data);
+      }
+
+      async function loadExercises() {
+        try {
+          const response = await fetch(apiUrl("/exercises"));
+          if (!response.ok) {
+            setLog("Failed to load exercises from API");
+            return;
+          }
+
+          const data = await response.json();
+          const names = Array.isArray(data.exercises) ? data.exercises : [];
+          exerciseSelect.innerHTML = "";
+
+          names.forEach((name) => {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            exerciseSelect.appendChild(option);
+          });
+
+          if (data.current) {
+            exerciseSelect.value = data.current;
+          }
+
+          setLog(`Loaded ${names.length} exercises from API`);
+        } catch (error) {
+          console.error(error);
+          setLog("Cannot reach API for exercises");
+        }
+      }
+
+      async function startWorkout() {
+        if (unlockVoice()) {
+          speak("Voix activee", "voice:auto-enabled", 0);
+        }
+        const payload = {
+          exercise: exerciseSelect.value,
+          target_reps: Number(targetRepsInput.value || 0),
+          target_sets: Number(targetSetsInput.value || 0),
+          rest_seconds: Number(restSecondsInput.value || 0),
+          user_id: String(userIdInput.value || "").trim(),
+        };
+
+        try {
+          const response = await fetch(apiUrl("/session/start"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            setLog(data.message || "Start failed");
+            return;
+          }
+
+          if (!webcamStarted) {
+            webcamFeed.src = apiUrl("/video_feed");
+            webcamStarted = true;
+          }
+          webcamFeed.classList.add("show");
+          webcamHint.style.display = "none";
+
+          setLog(`Started: session ${data.session_id}`);
+          speak("Session demarree", "session:start", 0);
+        } catch (error) {
+          console.error(error);
+          setLog("Cannot reach API for start");
+        }
+      }
+
+      async function stopWorkout() {
+        try {
+          const response = await fetch(apiUrl("/session/stop"), {
+            method: "POST",
+          });
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            setLog(data.message || "Stop failed");
+            return;
+          }
+
+          webcamFeed.classList.remove("show");
+          webcamHint.style.display = "grid";
+
+          setLog(`Stopped: session ${data.session_id}`);
+        } catch (error) {
+          console.error(error);
+          setLog("Cannot reach API for stop");
+        }
+      }
+
+      async function generateMirrorQr(event) {
+        if (!event || !event.isTrusted) {
+          return;
+        }
+
+        try {
+          setLog("Generating mirror QR...");
+          qrText.textContent = "Requesting session ID from mirror API...";
+
+          const response = await fetch(apiUrl("/generate_qrcode_mirror"), {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-QR-Request-Source": "manual-button",
+            },
+            body: JSON.stringify({}),
+          });
+          const data = await response.json().catch(() => ({}));
+
+          if (!response.ok || !data.qr_data_url) {
+            const err = data.error || "QR generation failed";
+            setLog(err);
+            qrText.textContent = err;
+            return;
+          }
+
+          qrImage.src = data.qr_data_url;
+          qrText.textContent = "QR ready to scan";
+          setLog("");
+        } catch (error) {
+          console.error(error);
+          setLog("Cannot generate mirror QR");
+          qrText.textContent = "Cannot generate mirror QR";
+        }
+      }
+
+      async function refreshStats() {
+        try {
+          const response = await fetch(apiUrl("/stats"));
+          if (!response.ok) {
+            return;
+          }
+          const data = await response.json();
+          updateStats(data);
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      function startStatsPolling() {
+        setInterval(refreshStats, 1000);
+      }
+
+      startBtn.addEventListener("click", startWorkout);
+      stopBtn.addEventListener("click", stopWorkout);
+      voiceBtn.addEventListener("click", () => {
+        if (unlockVoice()) {
+          speak("Voix activee", "voice:enabled", 0);
+          setLog("Voice enabled");
+        }
+      });
+      qrBtn.addEventListener("click", (event) => {
+        generateMirrorQr(event);
+      });
+
+      loadExercises();
+      startStatsPolling();
+    </script>
+  </body>
+</html>

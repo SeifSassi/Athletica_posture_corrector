@@ -1,0 +1,91 @@
+# Fichiers Python compilés
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Environnements virtuels
+venv/
+ENV/
+env/
+.venv
+
+# Configuration sensible (MongoDB Atlas credentials)
+.env
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# PyCharm
+.idea/
+
+# Logs
+*.log
+
+# Modèles ML entraînés
+*.pkl
+*.h5
+*.tflite
+*.pb
+models/
+
+# Données
+data/
+dataset/
+*.csv
+*.json.backup
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Vidéos et images temporaires
+*.mp4
+*.avi
+captures/
+recordings/
+
+
+# Temporary files
+output.txt
+tmp_*.jpg
+tmp_*.png
+
+# Python cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environment
+.env.*
+!.env.example
+
+# Model weights
+*.pt
+*.pth
+*.onnx

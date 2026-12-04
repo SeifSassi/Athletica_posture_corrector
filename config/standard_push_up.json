@@ -1,0 +1,270 @@
+{
+  "exercise": {
+    "name": "Standard Push-Up",
+    "primary_joint": "elbow",
+    "detection_model": {
+      "phase_detection": true,
+      "rep_detection": true,
+      "time_based": false,
+      "unilateral_mode": false
+    },
+    "phase_config": {
+      "stand_threshold": 160,
+      "bottom_threshold": 95,
+      "hysteresis_buffer": 5,
+      "min_phase_frames": 3,
+      "ready_frames_required": 5,
+      "pushup_start_ready_frames_required": 4,
+      "pushup_start_not_ready_frames_to_reset": 12,
+      "pushup_start_full_body_visible_min": 1.0,
+      "pushup_start_confident_visible_joints_ratio_min": 0.69,
+      "pushup_start_visible_joints_ratio_min": 1.0,
+      "pushup_start_visibility_confidence_min": 0.03,
+      "pushup_start_visibility_confidence_avg_min": 0.6,
+      "pushup_start_elbow_min": 150.0,
+      "pushup_start_spine_min": 150.0,
+      "pushup_start_hip_min": 145.0,
+      "pushup_start_hip_max": 185.0,
+      "pushup_start_body_incline_ratio_min": 0.0,
+      "pushup_start_body_horizontal_ratio_min": 0.65,
+      "pushup_allow_front_view_horizontal_fallback": true,
+      "pushup_start_shoulder_wrist_align_min": 0.0,
+      "pushup_start_shoulder_wrist_align_max": 100.0,
+      "pushup_start_elbow_orientation_max": 130.0,
+      "pushup_start_hand_distance_min": 0.9,
+      "pushup_start_hand_distance_max": 2.5,
+      "pushup_start_stability_elbow_delta_max": 4.5,
+      "pushup_start_stability_spine_delta_max": 4.5,
+      "pushup_start_stability_hip_delta_max": 4.5,
+      "pushup_start_stability_incline_delta_max": 0.08,
+      "pushup_start_stability_horizontal_delta_max": 0.08,
+      "pushup_start_stability_hand_distance_delta_max": 0.08,
+      "pushup_min_rep_frames": 12,
+      "pushup_min_bottom_frames": 2,
+      "pushup_subsequent_ready_frames_required": 1,
+      "pushup_subseq_start_full_body_visible_min": 0.0,
+      "pushup_subseq_start_confident_visible_joints_ratio_min": 0.45,
+      "pushup_subseq_start_visible_joints_ratio_min": 0.72,
+      "pushup_subseq_start_visibility_confidence_avg_min": 0.47,
+      "pushup_subseq_start_elbow_min": 130.0,
+      "pushup_subseq_start_spine_min": 135.0,
+      "pushup_subseq_start_hip_min": 128.0,
+      "pushup_subseq_start_hip_max": 203.0,
+      "pushup_subseq_start_body_horizontal_ratio_min": 0.55,
+      "pushup_subseq_start_hand_distance_min": 0.7,
+      "pushup_subseq_start_hand_distance_max": 2.9,
+      "pushup_count_bottom_elbow_max": 107.0,
+      "pushup_count_bottom_full_body_visible_min": 1.0,
+      "pushup_count_bottom_confident_visible_joints_ratio_min": 0.69,
+      "pushup_count_bottom_visible_joints_ratio_min": 1.0,
+      "pushup_subseq_count_bottom_full_body_visible_min": 0.0,
+      "pushup_subseq_count_bottom_confident_visible_joints_ratio_min": 0.45,
+      "pushup_subseq_count_bottom_visible_joints_ratio_min": 0.72,
+      "pushup_spine_tolerance_min": 150.0,
+      "pushup_hip_tolerance_min": 145.0,
+      "pushup_hip_tolerance_max": 185.0,
+      "pushup_elbow_bottom_tolerance_max": 110.0
+    },
+    "phase_cycle": {
+      "sequence": [
+        "stand",
+        "down",
+        "bottom",
+        "up",
+        "stand"
+      ],
+      "key_phase": "bottom",
+      "start_phase": "stand",
+      "completion_sequence": [
+        "stand",
+        "bottom",
+        "stand"
+      ]
+    },
+    "required_keypoints": [
+      "left_shoulder",
+      "right_shoulder",
+      "left_elbow",
+      "right_elbow",
+      "left_wrist",
+      "right_wrist",
+      "hip_mid",
+      "left_hip",
+      "right_hip",
+      "ankle_mid",
+      "head"
+    ],
+    "camera_orientation": "side",
+    "rule_ids": [],
+    "feedback": {
+      "audio_enabled": true,
+      "correct_color": "green",
+      "incorrect_color": "red",
+      "visual_overlay": true
+    }
+  },
+  "rules": [
+    {
+      "applies_to": {
+        "phase": "bottom",
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "elbow_angle_left",
+          "op": "<=",
+          "threshold": 100,
+          "message_fail": "Descendez plus bas (Angle coude < 100 degres)"
+        },
+        {
+          "metric": "elbow_angle_right",
+          "op": "<=",
+          "threshold": 100,
+          "message_fail": "Descendez plus bas (Angle coude < 100 degres)"
+        }
+      ],
+      "severity": "high"
+    },
+    {
+      "applies_to": {
+        "phase": "stand",
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "elbow_angle_left",
+          "op": "<=",
+          "threshold": 180,
+          "message_fail": "Ne verrouillez pas completement les coudes"
+        },
+        {
+          "metric": "elbow_angle_right",
+          "op": "<=",
+          "threshold": 180,
+          "message_fail": "Ne verrouillez pas completement les coudes"
+        }
+      ],
+      "severity": "medium"
+    },
+    {
+      "applies_to": {
+        "phase": null,
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "spine_angle",
+          "op": ">=",
+          "threshold": 155,
+          "message_fail": "Gardez le corps droit"
+        },
+        {
+          "metric": "hip_angle",
+          "op": ">=",
+          "threshold": 160,
+          "message_fail": "Ne laissez pas vos hanches s'affaisser"
+        }
+      ],
+      "severity": "high"
+    },
+    {
+      "applies_to": {
+        "phase": null,
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "hip_angle",
+          "op": "<=",
+          "threshold": 180,
+          "message_fail": "Ne levez pas les fesses trop haut"
+        }
+      ],
+      "severity": "high"
+    },
+    {
+      "applies_to": {
+        "phase": null,
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "elbow_orientation_left",
+          "op": "<=",
+          "threshold": 10,
+          "message_fail": "Évitez que les coudes pointent sur les côtés"
+        },
+        {
+          "metric": "elbow_orientation_right",
+          "op": "<=",
+          "threshold": 10,
+          "message_fail": "Évitez que les coudes pointent sur les côtés"
+        }
+      ],
+      "severity": "medium"
+    },
+    {
+      "applies_to": {
+        "phase": null,
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "shoulder_wrist_alignment_left",
+          "op": "<=",
+          "threshold": 5,
+          "message_fail": "Épaules doivent être au-dessus des poignets"
+        },
+        {
+          "metric": "shoulder_wrist_alignment_right",
+          "op": "<=",
+          "threshold": 5,
+          "message_fail": "Épaules doivent être au-dessus des poignets"
+        }
+      ],
+      "severity": "medium"
+    },
+    {
+      "applies_to": {
+        "phase": null,
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "hand_orientation_left",
+          "op": "==",
+          "threshold": 0,
+          "message_fail": "Les majeurs doivent pointer vers l'avant"
+        },
+        {
+          "metric": "hand_orientation_right",
+          "op": "==",
+          "threshold": 0,
+          "message_fail": "Les majeurs doivent pointer vers l'avant"
+        }
+      ],
+      "severity": "medium"
+    },
+    {
+      "applies_to": {
+        "phase": null,
+        "side": "both"
+      },
+      "checks": [
+        {
+          "metric": "hands_distance",
+          "op": ">=",
+          "threshold": 40,
+          "message_fail": "Ecartez vos mains à la largeur du tapis"
+        },
+        {
+          "metric": "hands_distance",
+          "op": "<=",
+          "threshold": 60,
+          "message_fail": "Écartez vos mains à la largeur du tapis"
+        }
+      ],
+      "severity": "medium"
+    }
+  ]
+}
